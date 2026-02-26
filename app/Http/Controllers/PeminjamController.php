@@ -10,11 +10,20 @@ class PeminjamController extends Controller
     // =====================
     // TAMPIL DATA + FORM
     // =====================
-    public function index()
+    public function index(Request $request)
     {
-        return view('peminjam.index', [
-            'peminjams' => Peminjam::all()
-        ]);
+        $search = $request->get('search', '');
+        
+        if ($search) {
+            $peminjams = Peminjam::where('nama', 'like', '%' . $search . '%')
+                ->orWhere('kelas', 'like', '%' . $search . '%')
+                ->orWhere('alamat', 'like', '%' . $search . '%')
+                ->get();
+        } else {
+            $peminjams = Peminjam::all();
+        }
+        
+        return view('peminjam.index', compact('peminjams', 'search'));
     }
 
     // =====================
